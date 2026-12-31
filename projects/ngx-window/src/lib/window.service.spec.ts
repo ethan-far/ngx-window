@@ -344,6 +344,21 @@ describe('WindowService', () => {
                 expect(windowService.close).not.toHaveBeenCalledWith(id3);
             });
 
+            it('does not cancel clicks on inputs inside the window so native popups can open', () => {
+                let windowRootElement = document.createElement('div');
+                let input = windowRootElement.appendChild(document.createElement('input'));
+                (input as HTMLInputElement).type = 'file';
+                Object.defineProperty(viewMock1, 'rootNodes', { value: [windowRootElement] });
+                let id = windowService.registerWindow(new ElementRef<HTMLElement>(document.createElement('div')));
+                windowService.open(id, templateMock);
+
+                const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+                input.dispatchEvent(clickEvent);
+
+                expect(clickEvent.defaultPrevented).toBe(false);
+                expect(windowService.close).not.toHaveBeenCalledWith(id);
+            });
+
             it('is an ancestor of the window containing the clicked element', () => {
                 let outerElement = document.documentElement.appendChild(document.createElement('div'));
                 let innerElement = outerElement.appendChild(document.createElement('a'));

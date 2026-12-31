@@ -949,6 +949,21 @@ describe('WindowComponent getBestFit with rendered content', () => {
         expect(secondResult.fitsViewport).toBe(false);
         expect(host.container.length).toBe(0);
     });
+
+    it('renders inputs inside an open window as interactive so their native popups can open', () => {
+        host.window.open();
+        fixture.detectChanges();
+
+        const windowElement = service.getWindowElement(host.window.id!)!;
+        const input = windowElement.querySelector('.transclusion-test')!;
+        const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+        input.dispatchEvent(clickEvent);
+
+        expect(windowElement.hasAttribute('inert')).toBe(false);
+        expect(windowElement.getAttribute('aria-hidden')).toBeNull();
+        expect(clickEvent.defaultPrevented).toBe(false);
+        expect(service.isOpen(host.window.id!)).toBe(true);
+    });
 });
 
 @Component({
