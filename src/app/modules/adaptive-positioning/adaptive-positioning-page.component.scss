@@ -144,7 +144,8 @@
     gap: 12px;
     margin-top: 18px;
 
-    button {
+    button,
+    .force-visible {
         padding: 10px 14px;
         border: 1px solid var(--color-border-strong);
         border-radius: 12px;
@@ -157,6 +158,12 @@
             cursor: wait;
             opacity: 0.6;
         }
+    }
+
+    .force-visible {
+        gap: 8px;
+        display: inline-flex;
+        color: var(--color-ink-strong);
     }
 }
 

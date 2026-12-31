@@ -31,7 +31,7 @@ describe('WindowPlacementService', () => {
 
             expect(result).toEqual({
                 offset: { top: 20, left: 20 }, placementIndex: 0, source: 'primary',
-                alignment: undefined, topOffset: 20, leftOffset: 20, fitsViewport: true
+                alignment: undefined, topOffset: 20, leftOffset: 20, forcedVisible: false, fitsViewport: true
             });
         });
 
@@ -96,6 +96,107 @@ describe('WindowPlacementService', () => {
 
             expect(result.placementIndex).toBe(0);
             expect(result.fitsViewport).toBe(true);
+        });
+    });
+
+    describe('forceVisible', () => {
+        it('keeps a placement that already fits unchanged', () => {
+            const placement = service.resolvePlacement({
+                width: 300, height: 200, topOffset: 20, leftOffset: 20, forceVisible: true
+            });
+
+            expect(placement.offset).toEqual({ top: 20, left: 20 });
+            expect(placement.forcedVisible).toBe(false);
+        });
+
+        it('shifts an overflowing placement back into the viewport', () => {
+            const placement = service.resolvePlacement({
+                width: 300, height: 200, topOffset: 850, leftOffset: 1100, forceVisible: true
+            });
+
+            expect(placement.offset).toEqual({ top: 700, left: 900 });
+            expect(placement.forcedVisible).toBe(true);
+            expect(placement.source).toBe('primary');
+            expect(placement.topOffset).toBe(850);
+        });
+
+        it('shifts a placement that overflows the top and left edges', () => {
+            const placement = service.resolvePlacement({
+                width: 300, height: 200, topOffset: -50, leftOffset: -100, forceVisible: true
+            });
+
+            expect(placement.offset).toEqual({ top: 0, left: 0 });
+            expect(placement.forcedVisible).toBe(true);
+        });
+
+        it('respects the viewport padding', () => {
+            const placement = service.resolvePlacement({
+                width: 300, height: 200, topOffset: 850, leftOffset: 1100, viewportPadding: 10, forceVisible: true
+            });
+
+            expect(placement.offset).toEqual({ top: 690, left: 890 });
+        });
+
+        it('aligns a window larger than the viewport to the padded start edge', () => {
+            const placement = service.resolvePlacement({
+                width: 1300, height: 1000, topOffset: 850, leftOffset: 1100, viewportPadding: 10, forceVisible: true
+            });
+
+            expect(placement.offset).toEqual({ top: 10, left: 10 });
+            expect(service.getBestFit({
+                width: 1300, height: 1000, topOffset: 850, leftOffset: 1100, viewportPadding: 10, forceVisible: true
+            }).fitsViewport).toBe(false);
+        });
+
+        it('uses document coordinates when the page is scrolled', () => {
+            Object.defineProperty(window, 'scrollX', { value: 210, configurable: true });
+            Object.defineProperty(window, 'scrollY', { value: 160, configurable: true });
+
+            const placement = service.resolvePlacement({
+                width: 300, height: 200, topOffset: 1050, leftOffset: 1300, forceVisible: true
+            });
+
+            expect(placement.offset).toEqual({ top: 860, left: 1110 });
+        });
+
+        it('prefers a fitting fallback placement over shifting the least-overflowing one', () => {
+            const placement = service.resolvePlacement({
+                width: 300, height: 200, topOffset: 20, leftOffset: 20, forceVisible: true,
+                referencePosition: { top: 700, left: 500, width: 100, height: 40 },
+                alignment: { reference: { vertical: 'bottom' } },
+                adaptivePlacements: [{ alignment: { reference: { vertical: 'top' }, window: { vertical: 'bottom' } } }]
+            });
+
+            expect(placement.placementIndex).toBe(1);
+            expect(placement.offset).toEqual({ top: 480, left: 520 });
+            expect(placement.forcedVisible).toBe(false);
+        });
+
+        it('shifts the least-overflowing fallback when no placement fits', () => {
+            const placement = service.resolvePlacement({
+                width: 500, height: 500, topOffset: 24, leftOffset: 24, forceVisible: true,
+                referencePosition: { top: 700, left: 1120, width: 80, height: 80 },
+                alignment: { reference: { horizontal: 'right', vertical: 'bottom' } },
+                adaptivePlacements: [{ alignment: { reference: { horizontal: 'left', vertical: 'bottom' }, window: { horizontal: 'right' } } }]
+            });
+
+            expect(placement.placementIndex).toBe(1);
+            expect(placement.forcedVisible).toBe(true);
+            expect(placement.offset).toEqual({ top: 400, left: 596 });
+        });
+
+        it('reports a shifted placement as fitting in getBestFit', () => {
+            const result = service.getBestFit({ width: 300, height: 200, topOffset: 850, leftOffset: 1100, forceVisible: true });
+
+            expect(result.forcedVisible).toBe(true);
+            expect(result.fitsViewport).toBe(true);
+        });
+
+        it('leaves an overflowing placement unchanged when disabled', () => {
+            const placement = service.resolvePlacement({ width: 300, height: 200, topOffset: 850, leftOffset: 1100 });
+
+            expect(placement.offset).toEqual({ top: 850, left: 1100 });
+            expect(placement.forcedVisible).toBe(false);
         });
     });
 
@@ -165,7 +266,8 @@ describe('WindowPlacementService', () => {
                 reference: { vertical: 'bottom' }
             },
             topOffset: 8,
-            leftOffset: 0
+            leftOffset: 0,
+            forcedVisible: false
         });
     });
 
@@ -220,9 +322,10 @@ describe('WindowPlacementService', () => {
                 reference: { vertical: 'top' },
                 window: { vertical: 'bottom' }
             },
-            topOffset: -12,
-            leftOffset: 0
-        });
+           topOffset: -12,
+           leftOffset: 0
+           ,forcedVisible: false
+       });
     });
 
     it('mirrors inherited offsets when the placement flips to the opposite side', () => {
@@ -325,7 +428,8 @@ describe('WindowPlacementService', () => {
                 window: { horizontal: 'right' }
             },
             topOffset: 24,
-            leftOffset: -24
+            leftOffset: -24,
+            forcedVisible: false
         });
     });
 

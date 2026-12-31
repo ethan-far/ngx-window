@@ -17,6 +17,7 @@ export class AdaptivePositioningPageComponent {
     currentPlacementLabel = 'Resolving...';
     fitStatus = 'Check the fit without showing the window.';
     checkingFit = false;
+    forceVisible = false;
 
     windowOptions: WindowOptions = {
         visibility: {
@@ -118,5 +119,14 @@ export class AdaptivePositioningPageComponent {
 
     onPlacementChange(placement: ResolvedWindowPlacement) {
         this.currentPlacementLabel = this.placementLabels[placement.placementIndex] ?? `Placement ${placement.placementIndex}`;
+
+        if (placement.forcedVisible) {
+            this.currentPlacementLabel += ' (shifted into the viewport)';
+        }
+    }
+
+    onForceVisibleChange(event: Event) {
+        this.forceVisible = (event.target as HTMLInputElement).checked;
+        this.windowOptions = { ...this.windowOptions, forceVisible: this.forceVisible };
     }
 }

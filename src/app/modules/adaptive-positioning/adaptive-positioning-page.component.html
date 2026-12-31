@@ -12,6 +12,9 @@
         <div class="fit-actions">
             <button type="button" [disabled]="checkingFit" (click)="checkBestFit()">Close and check fit</button>
             <button type="button" [disabled]="checkingFit" (click)="demoWindow.open()">Open window</button>
+            <label class="force-visible">
+                <input type="checkbox" [checked]="forceVisible" (change)="onForceVisibleChange($event)"> Keep in viewport
+            </label>
         </div>
         <p class="fit-status" role="status">{{ fitStatus }}</p>
     </section>

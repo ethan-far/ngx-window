@@ -18,6 +18,7 @@ interface ResolvedCandidate {
 export interface WindowPlacementRequest {
     alignment?: AlignmentOptions;
     adaptivePlacements?: AdaptivePlacement[];
+    forceVisible?: boolean;
     height: number;
     leftOffset: number;
     referencePosition?: Position;
@@ -60,13 +61,37 @@ export class WindowPlacementService {
             }
         }
 
-        return bestCandidate ?? this.resolveCandidate(request, {
+        const fallback = bestCandidate ?? this.resolveCandidate(request, {
             placementIndex: 0,
             source: 'primary',
             alignment: request.alignment,
             topOffset: request.topOffset,
             leftOffset: request.leftOffset
         });
+
+        return request.forceVisible ? this.forceIntoViewport(request, fallback) : fallback;
+    }
+
+    private forceIntoViewport(request: WindowPlacementRequest, candidate: ResolvedCandidate): ResolvedCandidate {
+        const padding = request.viewportPadding ?? 0;
+        const viewportTop = (window.scrollY ?? document.documentElement.scrollTop) + padding;
+        const viewportLeft = (window.scrollX ?? document.documentElement.scrollLeft) + padding;
+        const viewportRight = viewportLeft + window.innerWidth - (padding * 2);
+        const viewportBottom = viewportTop + window.innerHeight - (padding * 2);
+        const offset = {
+            top: this.clamp(candidate.placement.offset.top, viewportTop, viewportBottom - request.height),
+            left: this.clamp(candidate.placement.offset.left, viewportLeft, viewportRight - request.width)
+        };
+
+        return {
+            placement: { ...candidate.placement, offset, forcedVisible: true },
+            overflow: this.calculateOverflow(offset, request.width, request.height, padding)
+        };
+    }
+
+    private clamp(value: number, min: number, max: number): number {
+        // When the window is larger than the viewport, align it to the start edge so that its top-left corner stays visible
+        return Math.min(Math.max(value, min), Math.max(min, max));
     }
 
     private buildCandidates(request: WindowPlacementRequest): PlacementCandidate[] {
@@ -114,7 +139,8 @@ export class WindowPlacementService {
                 source: candidate.source,
                 alignment: candidate.alignment,
                 topOffset: candidate.topOffset,
-                leftOffset: candidate.leftOffset
+                leftOffset: candidate.leftOffset,
+                forcedVisible: false
             },
             overflow: this.calculateOverflow(offset, request.width, request.height, request.viewportPadding ?? 0)
         };

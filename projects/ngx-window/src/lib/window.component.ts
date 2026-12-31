@@ -55,6 +55,16 @@ export class WindowComponent implements OnInit, AfterContentChecked, OnDestroy {
         return this._measureOnOpen ? 'hidden' : null;
     }
 
+    /** The width used for rendering and placement, which follows the reference element when configured. */
+    get renderedWidth() {
+        return this.resolveWidth(this.width ?? this._measuredWidth);
+    }
+
+    /** The height used for rendering and placement, which follows the reference element when configured. */
+    get renderedHeight() {
+        return this.resolveHeight(this.height ?? this._measuredHeight);
+    }
+
     constructor(private windowService: WindowService, private elementPositionService: ElementPositionService,
         private windowPlacementService: WindowPlacementService, private elementRef: ElementRef,
         private changeDetectorRef: ChangeDetectorRef, private ngZone: NgZone,
@@ -164,7 +174,7 @@ export class WindowComponent implements OnInit, AfterContentChecked, OnDestroy {
     }
 
     open() {
-        this._measureOnOpen = this.width === undefined || this.height === undefined;
+        this._measureOnOpen = this.needsMeasurement();
 
         if (!this._measureOnOpen) {
             this.measureWindow();
@@ -218,13 +228,30 @@ export class WindowComponent implements OnInit, AfterContentChecked, OnDestroy {
         return {
             alignment: this.options.alignment,
             adaptivePlacements: this.options.adaptivePosition?.placements,
-            height: this.height ?? this._measuredHeight ?? 0,
+            forceVisible: this.options.forceVisible,
+            height: this.renderedHeight ?? 0,
             leftOffset: this.leftOffset,
             referencePosition: this.refElement ? this.elementPositionService.getPosition(this.refElement) : undefined,
             topOffset: this.topOffset,
             viewportPadding: this.options.adaptivePosition?.viewportPadding,
-            width: this.width ?? this._measuredWidth ?? 0
+            width: this.renderedWidth ?? 0
         };
+    }
+
+    private resolveWidth(width?: number): number | undefined {
+        if (!this.options.sizeToReference?.width || !this.refElement) {
+            return width;
+        }
+
+        return this.elementPositionService.getPosition(this.refElement).width;
+    }
+
+    private resolveHeight(height?: number): number | undefined {
+        if (!this.options.sizeToReference?.height || !this.refElement) {
+            return height;
+        }
+
+        return this.elementPositionService.getPosition(this.refElement).height;
     }
 
     private emitPlacementChangeIfNeeded() {
@@ -266,6 +293,7 @@ export class WindowComponent implements OnInit, AfterContentChecked, OnDestroy {
     private samePlacement(left?: ResolvedWindowPlacement, right?: ResolvedWindowPlacement): boolean {
         return left?.placementIndex === right?.placementIndex
             && left?.source === right?.source
+            && left?.forcedVisible === right?.forcedVisible
             && left?.topOffset === right?.topOffset
             && left?.leftOffset === right?.leftOffset
             && left?.alignment?.window?.horizontal === right?.alignment?.window?.horizontal
@@ -302,7 +330,7 @@ export class WindowComponent implements OnInit, AfterContentChecked, OnDestroy {
     }
 
     private startWindowResizeObserver() {
-        if (this.width !== undefined && this.height !== undefined) {
+        if (!this.needsMeasurement()) {
             return;
         }
 
@@ -326,5 +354,12 @@ export class WindowComponent implements OnInit, AfterContentChecked, OnDestroy {
     private disconnectWindowResizeObserver() {
         this._windowResizeObserver?.disconnect();
         this._windowResizeObserver = undefined;
+    }
+
+    private needsMeasurement(): boolean {
+        const sizeToReference = this.options.sizeToReference;
+
+        return (this.width === undefined && !sizeToReference?.width)
+            || (this.height === undefined && !sizeToReference?.height);
     }
 }

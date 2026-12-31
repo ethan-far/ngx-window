@@ -1,5 +1,5 @@
-import { Component, Input, ViewChild } from '@angular/core';
-import { WindowComponent, WindowOptions } from '../../../../projects/ngx-window/src/public-api';
+import { Component, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
+import { SizeToReferenceOptions, WindowComponent, WindowOptions } from '../../../../projects/ngx-window/src/public-api';
 
 @Component({
     selector: 'ngx-test-drop-down',
@@ -7,8 +7,10 @@ import { WindowComponent, WindowOptions } from '../../../../projects/ngx-window/
     styleUrls: ['./drop-down.component.scss'],
     standalone: false
 })
-export class DropDownComponent {
+export class DropDownComponent implements OnInit, OnChanges {
     @Input() title: string = '';
+    /** Sizes the drop down according to the button, e.g. `{ width: true }` to match its width. */
+    @Input() sizeToReference?: SizeToReferenceOptions;
 
     @ViewChild('dropDownWindow') dropDownWindow!: WindowComponent;
 
@@ -21,5 +23,17 @@ export class DropDownComponent {
 
     onVisibleChange(visible: boolean) {
         this.windowVisible = visible;
+    }
+
+    ngOnInit() {
+        this.applySizeToReference();
+    }
+
+    ngOnChanges() {
+        this.applySizeToReference();
+    }
+
+    private applySizeToReference() {
+        this.windowOptions = { ...this.windowOptions, sizeToReference: this.sizeToReference };
     }
 }
