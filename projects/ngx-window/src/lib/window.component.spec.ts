@@ -699,6 +699,109 @@ describe('WindowComponent', () => {
                 expect(divElement.styles['width']).toEqual('123px');
                 expect(divElement.styles['height']).toEqual('456px');
             });
+
+            describe('sizeToReference', () => {
+                beforeEach(() => {
+                    component.window.refElement = elementMock;
+                });
+
+                it('renders the window width as the reference element width', () => {
+                    component.window.options = { sizeToReference: { width: true } };
+                    fixture.detectChanges();
+
+                    let divElement = element.query(By.css('.window'));
+
+                    expect(divElement.styles['width']).toEqual('400px');
+                    expect(divElement.styles['height']).toEqual('456px');
+                    expect(windowPlacementServiceMock.resolvePlacement).toHaveBeenCalledWith(expect.objectContaining({ width: 400, height: 456 }));
+                });
+
+                it('renders the window height as the reference element height', () => {
+                    component.window.options = { sizeToReference: { height: true } };
+                    fixture.detectChanges();
+
+                    let divElement = element.query(By.css('.window'));
+
+                    expect(divElement.styles['width']).toEqual('123px');
+                    expect(divElement.styles['height']).toEqual('300px');
+                    expect(windowPlacementServiceMock.resolvePlacement).toHaveBeenCalledWith(expect.objectContaining({ width: 123, height: 300 }));
+                });
+
+                it('keeps the configured size when no axis is enabled', () => {
+                    component.window.options = { sizeToReference: {} };
+                    fixture.detectChanges();
+
+                    let divElement = element.query(By.css('.window'));
+
+                    expect(divElement.styles['width']).toEqual('123px');
+                    expect(divElement.styles['height']).toEqual('456px');
+                });
+
+                it('keeps the configured size when there is no reference element', () => {
+                    component.window.refElement = undefined;
+                    component.window.options = { sizeToReference: { width: true, height: true } };
+                    fixture.detectChanges();
+
+                    let divElement = element.query(By.css('.window'));
+
+                    expect(divElement.styles['width']).toEqual('123px');
+                    expect(divElement.styles['height']).toEqual('456px');
+                });
+
+                it('follows the reference element size when it changes after opening', () => {
+                    component.window.options = { sizeToReference: { width: true, height: true } };
+                    fixture.detectChanges();
+
+                    let divElement = element.query(By.css('.window'));
+
+                    expect(divElement.styles['width']).toEqual('400px');
+
+                    jest.spyOn(elementPositionServiceMock, 'getPosition').mockReturnValue({
+                        top: 200, left: 100, width: 250, height: 120
+                    });
+                    windowServiceMock.windowMoved$.next(1234);
+                    fixture.detectChanges();
+
+                    expect(divElement.styles['width']).toEqual('250px');
+                    expect(divElement.styles['height']).toEqual('120px');
+                    expect(windowPlacementServiceMock.resolvePlacement).toHaveBeenCalledWith(expect.objectContaining({ width: 250, height: 120 }));
+                });
+
+                it('uses the reference element size for measurement-free sizing when no explicit size is given', () => {
+                    component.width = undefined;
+                    component.height = undefined;
+                    component.window.options = { sizeToReference: { width: true, height: true } };
+                    fixture.detectChanges();
+
+                    let divElement = element.query(By.css('.window'));
+
+                    expect(divElement.styles['width']).toEqual('400px');
+                    expect(divElement.styles['height']).toEqual('300px');
+                    expect(component.window.visibility).toBeNull();
+                });
+
+                it('opens without the hidden measuring state when both axes follow the reference element', () => {
+                    component.width = undefined;
+                    component.height = undefined;
+                    component.window.options = { sizeToReference: { width: true, height: true } };
+                    fixture.detectChanges();
+
+                    component.window.open();
+
+                    expect(component.window.visibility).toBeNull();
+                    expect(windowServiceMock.open).toHaveBeenCalled();
+                });
+
+                it('still measures a missing axis that does not follow the reference element', () => {
+                    component.width = undefined;
+                    component.window.options = { sizeToReference: { height: true } };
+                    fixture.detectChanges();
+
+                    component.window.open();
+
+                    expect(component.window.visibility).toEqual('hidden');
+                });
+            });
         });
     });
 

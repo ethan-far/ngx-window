@@ -49,6 +49,16 @@ describe('DropDownPageComponent', () => {
                     expect(divElement !== null).toBeTruthy();
                 });
 
+                it('a "Match trigger width" box that sizes its drop down to the button', () => {
+                    fixture.detectChanges();
+
+                    let boxElement = element.query(By.css('.drop-down-page div.box.match-width'));
+                    let dropDownElement = boxElement.query(By.css('ngx-test-drop-down.match-width-drop-down'));
+
+                    expect(boxElement.attributes['title']).toEqual('Match trigger width');
+                    expect(dropDownElement.componentInstance.sizeToReference).toEqual({ width: true });
+                });
+
                 it('the expected title', () => {
                     fixture.detectChanges();
 
@@ -536,4 +546,3 @@ describe('DropDownPageComponent', () => {
         });
     });
 });
-

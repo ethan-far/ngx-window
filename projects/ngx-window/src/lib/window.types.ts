@@ -46,6 +46,13 @@ export interface AdaptivePositionOptions {
     viewportPadding?: number;
 }
 
+export interface SizeToReferenceOptions {
+    /** Match the window width to the reference element width. Defaults to false. */
+    width?: boolean;
+    /** Match the window height to the reference element height. Defaults to false. */
+    height?: boolean;
+}
+
 export interface ResolvedWindowPlacement {
     offset: Offset;
     placementIndex: number;
@@ -69,4 +76,6 @@ export interface WindowOptions {
     adaptivePosition?: AdaptivePositionOptions
     /** Shift the window into the viewport when no configured placement fits. Defaults to false. */
     forceVisible?: boolean
+    /** Size the window according to the current size of the reference element. */
+    sizeToReference?: SizeToReferenceOptions;
 };

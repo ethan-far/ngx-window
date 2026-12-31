@@ -1,4 +1,10 @@
 <div class="drop-down-page">
+    <div class="box match-width" title="Match trigger width">
+        <ngx-test-drop-down class="match-width-drop-down" [title]="'Match trigger width'" [sizeToReference]="{ width: true }">
+            <div class="match-width-content">This drop down is as wide as its button. Resize the window and open it again to see it follow.</div>
+        </ngx-test-drop-down>
+    </div>
+
     <div class="box simple" title="Simple">
         <ngx-test-drop-down class="simple-drop-down" [title]="'Simple'">
             <div class="simple-content">This is a simple drop down with no content. Click outside to close.</div>

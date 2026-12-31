@@ -146,6 +146,15 @@ describe('DropDownComponent', () => {
                 expect(windowComponent.options?.alignment).toEqual({ reference: { vertical: 'bottom' } });
             });
 
+            it('"options" with sizeToReference set to undefined by default', () => {
+                fixture.detectChanges();
+
+                let windowElement = element.query(By.css('.drop-down-window'));
+                let windowComponent = windowElement.componentInstance as WindowComponent;
+
+                expect(windowComponent.options?.sizeToReference).toBeUndefined();
+            });
+
             describe('<div> element with', () => {
                 it('class "drop-down-content"', () => {
                     fixture.detectChanges();
@@ -166,6 +175,27 @@ describe('DropDownComponent', () => {
         });
     });
 });
+
+describe('DropDownComponent with sizeToReference', () => {
+    it('passes the sizeToReference input to the window options', () => {
+        TestBed.configureTestingModule({
+            declarations: [SizedHostComponent, DropDownComponent, MockComponent(WindowComponent)]
+        });
+        const fixture = TestBed.createComponent(SizedHostComponent);
+        fixture.detectChanges();
+
+        const windowComponent = fixture.debugElement.query(By.css('.drop-down-window')).componentInstance as WindowComponent;
+
+        expect(windowComponent.options?.sizeToReference).toEqual({ width: true });
+        expect(windowComponent.options?.alignment).toEqual({ reference: { vertical: 'bottom' } });
+    });
+});
+
+@Component({
+    template: `<ngx-test-drop-down [sizeToReference]="{ width: true }"><span>Test content</span></ngx-test-drop-down>`,
+    standalone: false
+})
+class SizedHostComponent { }
 
 @Component({
     template: `

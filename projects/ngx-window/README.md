@@ -95,6 +95,7 @@ Drop down component template:
 | adaptivePosition.viewportPadding   | number 								  | 0       | Minimum viewport padding used when evaluating fallback placements                 |
 | adaptivePosition.placements        | `AdaptivePlacement[]`                   | `[]`    | Ordered fallback placements tried after the primary placement                    |
 | forceVisible | boolean 							  | false   | Shift the window into the viewport when no configured placement fits              |
+| sizeToReference                   | `SizeToReferenceOptions`                | `{}`    | Size the window according to the current size of the reference element        |
 
 `AdaptivePlacement` accepts `alignment`, `topOffset`, and `leftOffset`. Omitted offsets inherit from the primary placement, and are mirrored automatically when the fallback flips to the opposite side.
 
@@ -109,6 +110,19 @@ Set `forceVisible` to `true` to make sure the window is never partially hidden b
 ```
 
 `placementChange` reports the shifted placement with `forcedVisible` set to `true`. Its `alignment`, `placementIndex`, and offsets still describe the placement the shift was derived from, so consumers can tell which configured placement was used before it was moved.
+
+
+## Sizing the window to the reference element
+
+Set `sizeToReference` to make the window follow the current size of its reference element, for example for a drop-down that should stay as wide as its trigger. Each axis is enabled separately. A reference element is required for the axes that follow it; otherwise the configured or measured size is used.
+
+```html
+<ngx-window [refElement]="select" [options]="{ sizeToReference: { width: true } }" [height]="250">
+    <div class="drop-down-content">...</div>
+</ngx-window>
+```
+
+The size is read from the reference element whenever the window is placed, so the window keeps matching after the reference element resizes or moves. When both axes follow the reference element, the window does not need to be measured before it is shown.
 
 # Horizontal Anchors
 
@@ -181,6 +195,12 @@ export interface ResolvedWindowPlacement {
     topOffset: number;
     leftOffset: number;
     forcedVisible: boolean;
+}
+
+export interface SizeToReferenceOptions {
+    width?: boolean;
+    height?: boolean;
+}
 }
 ```
 
