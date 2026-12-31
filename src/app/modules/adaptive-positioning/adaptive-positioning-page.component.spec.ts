@@ -99,6 +99,40 @@ describe('AdaptivePositioningPageComponent', () => {
         expect(statusElement.nativeElement.textContent).toContain('Resolving...');
     });
 
+    it('enables forceVisible on the window when the keep-in-viewport checkbox is checked', () => {
+        fixture.detectChanges();
+        const windowComponent = element.query(By.css('ngx-window.adaptive-window')).componentInstance as WindowComponent;
+        const checkbox = element.query(By.css('.fit-actions .force-visible input'));
+
+        expect(windowComponent.options.forceVisible).toBeUndefined();
+
+        checkbox.nativeElement.checked = true;
+        checkbox.triggerEventHandler('change', { target: checkbox.nativeElement });
+        fixture.detectChanges();
+
+        expect(windowComponent.options.forceVisible).toBe(true);
+        expect(windowComponent.options.adaptivePosition).toEqual(component.windowOptions.adaptivePosition);
+    });
+
+    it('marks the placement label when the window was shifted into the viewport', () => {
+        fixture.detectChanges();
+
+        const windowComponent = element.query(By.css('ngx-window.adaptive-window')).componentInstance as WindowComponent;
+        windowComponent.placementChange.emit({
+            offset: { top: 0, left: 0 },
+            placementIndex: 0,
+            source: 'primary',
+            topOffset: 14,
+            leftOffset: 12,
+            forcedVisible: true
+        });
+        fixture.detectChanges();
+
+        const statusElement = element.query(By.css('.placement-status'));
+
+        expect(statusElement.nativeElement.textContent).toContain('Below trigger (shifted into the viewport)');
+    });
+
     it('updates the placement label when the window reports a different active placement', () => {
         fixture.detectChanges();
 

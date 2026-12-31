@@ -309,6 +309,28 @@ describe('WindowComponent', () => {
             expect(placements).toEqual([placement({ top: 123, left: 456 })]);
         });
 
+        it('notifies when the placement becomes or stops being forced into the viewport', async () => {
+            const placements: ResolvedWindowPlacement[] = [];
+            component.window.placementChange.subscribe((placement) => placements.push(placement));
+
+            windowServiceMock.windowOpened$.next(1234);
+            fixture.detectChanges();
+            await waitForTimer();
+            currentPlacement = { ...placement({ top: 700, left: 900 }), forcedVisible: true };
+
+            windowServiceMock.windowMoved$.next(1234);
+            fixture.detectChanges();
+            currentPlacement = { ...placement({ top: 700, left: 900 }), forcedVisible: true };
+
+            windowServiceMock.windowMoved$.next(1234);
+            fixture.detectChanges();
+
+            expect(placements).toEqual([
+                placement({ top: 123, left: 456 }),
+                { ...placement({ top: 700, left: 900 }), forcedVisible: true }
+            ]);
+        });
+
         it('syncs placement changes during change detection even without a move event', async () => {
             const placements: ResolvedWindowPlacement[] = [];
             component.window.placementChange.subscribe((placement) => placements.push(placement));
@@ -427,6 +449,17 @@ describe('WindowComponent', () => {
                 leftOffset: 246,
                 viewportPadding: 12
             });
+        });
+
+        it('passes the forceVisible option to the placement service', async () => {
+            component.window.options = { forceVisible: true };
+            fixture.detectChanges();
+
+            const result = component.window.getBestFit();
+            fixture.detectChanges();
+            await result;
+
+            expect(windowPlacementServiceMock.getBestFit).toHaveBeenCalledWith(expect.objectContaining({ forceVisible: true }));
         });
 
         it('remeasures after previously opened content changes instead of reusing cached dimensions', async () => {
@@ -960,7 +993,8 @@ function placement(
         source,
         alignment,
         topOffset,
-        leftOffset
+        leftOffset,
+        forcedVisible: false
     };
 }
 

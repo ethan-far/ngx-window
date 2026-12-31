@@ -1,3 +1,7 @@
+## [Unreleased]
+
+* Added the `forceVisible` option that shifts a window into the viewport when no configured placement fits, reported through `forcedVisible` on `placementChange`
+
 ## [0.5.2](https://github.com/ethan-far/ngx-window/compare/v0.5.1...v0.5.2) (2026-11-13)
 
 * Added `getBestFit()` to measure current window content before opening and report the best placement with `fitsViewport`

@@ -218,6 +218,7 @@ export class WindowComponent implements OnInit, AfterContentChecked, OnDestroy {
         return {
             alignment: this.options.alignment,
             adaptivePlacements: this.options.adaptivePosition?.placements,
+            forceVisible: this.options.forceVisible,
             height: this.height ?? this._measuredHeight ?? 0,
             leftOffset: this.leftOffset,
             referencePosition: this.refElement ? this.elementPositionService.getPosition(this.refElement) : undefined,
@@ -266,6 +267,7 @@ export class WindowComponent implements OnInit, AfterContentChecked, OnDestroy {
     private samePlacement(left?: ResolvedWindowPlacement, right?: ResolvedWindowPlacement): boolean {
         return left?.placementIndex === right?.placementIndex
             && left?.source === right?.source
+            && left?.forcedVisible === right?.forcedVisible
             && left?.topOffset === right?.topOffset
             && left?.leftOffset === right?.leftOffset
             && left?.alignment?.window?.horizontal === right?.alignment?.window?.horizontal

@@ -94,8 +94,21 @@ Drop down component template:
 | alignment.reference.vertical       | union [see below](#vertical-anchors)   | 'top'   | Align the window according to the reference element's specified vertical anchor   |
 | adaptivePosition.viewportPadding   | number 								  | 0       | Minimum viewport padding used when evaluating fallback placements                 |
 | adaptivePosition.placements        | `AdaptivePlacement[]`                   | `[]`    | Ordered fallback placements tried after the primary placement                    |
+| forceVisible | boolean 							  | false   | Shift the window into the viewport when no configured placement fits              |
 
 `AdaptivePlacement` accepts `alignment`, `topOffset`, and `leftOffset`. Omitted offsets inherit from the primary placement, and are mirrored automatically when the fallback flips to the opposite side.
+
+## Keeping the window in the viewport
+
+Set `forceVisible` to `true` to make sure the window is never partially hidden by the viewport edges. Adaptive placements are still tried first. When none of them fits, the least-overflowing placement is shifted horizontally and/or vertically until the whole window is inside the viewport, respecting `adaptivePosition.viewportPadding`. A window that is larger than the viewport is aligned to the padded top-left corner instead, so that its starting edge stays reachable.
+
+```html
+<ngx-window [refElement]="button" [width]="200" [height]="250" [options]="{ forceVisible: true }">
+    <div>Always fully visible</div>
+</ngx-window>
+```
+
+`placementChange` reports the shifted placement with `forcedVisible` set to `true`. Its `alignment`, `placementIndex`, and offsets still describe the placement the shift was derived from, so consumers can tell which configured placement was used before it was moved.
 
 # Horizontal Anchors
 
@@ -167,6 +180,7 @@ export interface ResolvedWindowPlacement {
     alignment?: AlignmentOptions;
     topOffset: number;
     leftOffset: number;
+    forcedVisible: boolean;
 }
 ```
 

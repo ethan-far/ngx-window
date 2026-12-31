@@ -53,11 +53,13 @@ export interface ResolvedWindowPlacement {
     alignment?: AlignmentOptions;
     topOffset: number;
     leftOffset: number;
+    /** Whether the resolved offset was shifted into the viewport because no configured placement fit. */
+    forcedVisible: boolean;
 }
 
 /** A snapshot of the best configured placement for the current window content. */
 export interface WindowBestFit extends ResolvedWindowPlacement {
-    /** Whether a configured placement fits inside the viewport, including its padding. */
+    /** Whether the resolved offset fits inside the viewport, including its padding. False only when the window is larger than the viewport. */
     fitsViewport: boolean;
 }
 
@@ -65,4 +67,6 @@ export interface WindowOptions {
     visibility?: VisibilityOptions,
     alignment?: AlignmentOptions,
     adaptivePosition?: AdaptivePositionOptions
+    /** Shift the window into the viewport when no configured placement fits. Defaults to false. */
+    forceVisible?: boolean
 };
